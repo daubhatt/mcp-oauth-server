@@ -17,6 +17,7 @@ spring:
                 - "client_credentials"
               redirect-uris:
                 - "http://127.0.0.1:8080"
+                - "http://localhost:8080"
                 - "https://mcp-chat-client.onrender.com"
               scopes:
                 - "openid"
@@ -24,6 +25,14 @@ spring:
                 - "read"
                 - "write"
             require-proof-key: true
+            # No token settings previously configured here, so this client ran on Spring
+            # Authorization Server's default access-token TTL of 5 minutes — the JWT expired
+            # and mcp-chat-client's resource-server check started 401ing almost immediately
+            # after login, which the frontend then surfaces as being logged out. The client
+            # requests a refresh_token but doesn't actually use it to silently renew, so a
+            # short TTL means a hard cutoff rather than a seamless refresh.
+            token:
+              access-token-time-to-live: 60m
 
 server:
   port: ${SERVER_PORT:9090}
